@@ -14,11 +14,6 @@ SQM_north <-read.csv("SQM North Shore.csv")
 SQM_south <-read.csv("SQM South Shore.csv")
 SQM_eemp <-read.csv("SQM EEMP.csv")
 
-# This codes creates folders in your working directory (YouTube).
-
-dir.create("Data") # create this folder to keep track of your scripts
-dir.create("Plots") # create this folder to drop your plot images
-
 # Visualize your data before coding. Review variables. Examples shown below.
 
 view(SQM_west)
@@ -52,6 +47,34 @@ lw_south <-SQM_south%>%
 lw_eemp <-SQM_eemp%>%
   select(STANDARD.NAME, LOCATION, POINTS, SQM..LW.)%>%
   mutate(REGION="East End")
+
+# Added as.numeric to avoid errors and missing data on plots
+
+lw_west <- SQM_west %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..LW.) %>%
+  mutate(
+    across(c(POINTS, SQM..LW.), as.numeric),
+    REGION = "West End")
+
+lw_north <- SQM_north %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..LW.) %>%
+  mutate(
+    across(c(POINTS, SQM..LW.), as.numeric),
+    REGION = "North Shore")
+
+lw_south <- SQM_south %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..LW.) %>%
+  mutate(
+    across(c(POINTS, SQM..LW.), as.numeric),
+    REGION = "South Shore")
+
+lw_eemp <- SQM_eemp %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..LW.) %>%
+  mutate(
+    across(c(POINTS, SQM..LW.), as.numeric),
+    REGION = "East End")%>%
+  drop_na()
+
   
 # Combine the landward values from each data set, stack them together
 
@@ -60,8 +83,7 @@ lw_stx <-rbind(lw_west, lw_north, lw_south, lw_eemp)
 lw_stx <-lw_stx%>%
   filter(LOCATION!="")#removes blanks under location
 
-# Calculate landward averages for each nesting beach. Take the average of all 
-# the points for each survey site.
+# Calculate landward averages for each nesting beach. Take the average of all the points for each survey site.
 
 # Landward Values 
 
@@ -116,8 +138,8 @@ ggplot(lw_boxplot, aes(x = reorder(LOCATION, -lw_avg), y = lw_avg)) +
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Sea Turtle Beaches",
-    y = "Landward Brightness (mag/arcsecs)"
+    x = "Coastal Beaches",
+    y = "Landward Brightness (mag/arcsec²)"
   ) +
   theme( 
     axis.text = element_text(color = "black"),
@@ -128,7 +150,7 @@ ggplot(lw_boxplot, aes(x = reorder(LOCATION, -lw_avg), y = lw_avg)) +
     panel.grid.minor.x = element_blank())
 
 
-### Scatter Plot of West End Brightness
+### Scatter Plot of West End Brightness (dark to bright)
 
 ggplot(lw_boxplot_2, aes(x = reorder(LOCATION, -lw_avg), y = lw_avg, color = LOCATION)) + 
   geom_point(color = "black", size = 3.5) +
@@ -136,7 +158,7 @@ ggplot(lw_boxplot_2, aes(x = reorder(LOCATION, -lw_avg), y = lw_avg, color = LOC
   ylim(0, 25) + 
   labs(
     x = "West End Beaches",
-    y = "Landward Brightness (mag/arcsecs)"
+    y = "Landward Brightness (mag/arcsec²)"
   ) +
   guides(fill = FALSE)+
   theme( 
@@ -144,7 +166,7 @@ ggplot(lw_boxplot_2, aes(x = reorder(LOCATION, -lw_avg), y = lw_avg, color = LOC
     axis.title.y = element_text(margin = margin(r = 10)))
 
 
-# Original Scatter Plot - Beaches in alphabetical order - Not organized.
+# Original Scatter Plot - Beaches not in alphabetical order.
 
 ggplot(lw_boxplot, aes(x =LOCATION, y = lw_avg, color = LOCATION)) + 
   geom_point(color = "black", size = 3.5) +
@@ -152,7 +174,7 @@ ggplot(lw_boxplot, aes(x =LOCATION, y = lw_avg, color = LOCATION)) +
   ylim(0, 25) + 
   labs(
     x = "West End Beaches",
-    y = "Landward Brightness (mag/arcsecs)"
+    y = "Landward Brightness (mag/arcsec²)"
   ) +
   guides(fill = FALSE)+
   theme( 
@@ -178,14 +200,37 @@ zenith_eemp <-SQM_eemp%>%
   select(STANDARD.NAME, LOCATION, POINTS, SQM.ZENITH)%>%
   mutate(REGION="East End")
 
+### Use as.numeric to avoid errors in code
+
+zenith_west <- SQM_west %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM.ZENITH) %>% 
+  mutate(
+    across(c(POINTS, SQM.ZENITH), as.numeric),
+    REGION = "West End")
+
+zenith_north <- SQM_north %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM.ZENITH) %>%
+  mutate(
+    across(c(POINTS, SQM.ZENITH), as.numeric),
+    REGION = "North Shore")
+
+zenith_south <- SQM_south %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM.ZENITH) %>%
+  mutate(
+    across(c(POINTS, SQM.ZENITH), as.numeric),
+    REGION = "South Shore")
+
+zenith_eemp <- SQM_eemp %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM.ZENITH) %>%
+  mutate(
+    across(c(POINTS, SQM.ZENITH), as.numeric),
+    REGION = "East End")%>%
+  drop_na()
+
 # Combine the data sets/ stack them together
 
 zenith_stx <-rbind(zenith_west, zenith_north, zenith_south, zenith_eemp) 
 
-zenith_stx_clean<-zenith_stx%>%
-  drop_na(LOCATION, POINTS, SQM.ZENITH, REGION)
-
-#  I used this code instead of the one above
 zenith_stx_clean <- zenith_stx %>%
   mutate(
     SQM.ZENITH = as.numeric(SQM.ZENITH),
@@ -199,7 +244,7 @@ zenith_stx_clean <- zenith_stx %>%
 # the points for each site.
 
 stx_zenith_analysis <-zenith_stx_clean%>%
-  group_by(LOCATION, REGION)%>% #this will create one line per beach
+  group_by(LOCATION, REGION)%>%
   summarise(points=max(POINTS),
             zenith_avg=mean(SQM.ZENITH,na.rm=T),
             zenith_median=median(SQM.ZENITH,na.rm=T),
@@ -230,15 +275,15 @@ zenith_boxplot<-stx_zenith_analysis%>%
   select(LOCATION, REGION, zenith_avg, zenith_median, zenith_min, zenith_max, zenith_range)
 
 
-### Zenith Plot for St. Croix Beaches
+### Zenith Average Values for St. Croix Beaches
 
 ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg, color = LOCATION)) + 
   geom_point(color = "black", size = 3.5) +
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Nesting Beaches",
-    y = "Zenith Brightness (mag/arcsecs)"
+    x = "Sea Turtle Habitats",
+    y = "Zenith Brightness (mag/arcsec²)"
   ) +
   guides(fill = FALSE)+
   theme(
@@ -246,7 +291,7 @@ ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg, c
 axis.title.y = element_text(margin = margin(r = 10), color = "black"))
 
 
-### Cleveland Dot Plot for Zenith Averages
+### Zenith Cleveland Dot Plot (Brightness across beaches)
 
 ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg)) + 
   geom_segment(
@@ -258,8 +303,8 @@ ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg)) 
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Sea Turtle Beaches",
-    y = "Zenith Brightness (mag/arcsecs)"
+    x = "Coastal Beaches",
+    y = "Zenith Brightness (mag/arcsec²)"
   ) +
   theme( 
     axis.text = element_text(color = "black"),
@@ -267,8 +312,7 @@ ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg)) 
     axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, color = "black"),
     axis.title.y = element_text(margin = margin(r = 10), color = "black"),
     panel.grid.major.x = element_blank(),
-    panel.grid.minor.x = element_blank()
-  )
+    panel.grid.minor.x = element_blank())
 
 
 ### Data analysis for Seaward Horizon 
@@ -287,7 +331,35 @@ seaward_south <-SQM_south%>%
 
 seaward_eemp <-SQM_eemp%>%
   select(STANDARD.NAME, LOCATION, POINTS, SQM..SW.)%>%
-  mutate(REGION="East End")
+  mutate(REGION="East End")%>%
+  drop_na()
+
+# Use as numeric to avoid error in code
+
+seaward_west <- SQM_west %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..SW.) %>%
+  mutate(
+    across(c(POINTS, SQM..SW.), as.numeric),
+    REGION = "West End")
+
+seaward_north <- SQM_north %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..SW.) %>%
+  mutate(
+    across(c(POINTS, SQM..SW.), as.numeric),
+    REGION = "North Shore")
+
+seaward_south <- SQM_south %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..SW.) %>%
+  mutate(
+    across(c(POINTS, SQM..SW.), as.numeric),
+    REGION = "South Shore")
+
+seaward_eemp <- SQM_eemp %>%
+  select(STANDARD.NAME, LOCATION, POINTS, SQM..SW.) %>%
+  mutate(
+    across(c(POINTS, SQM..SW.), as.numeric),
+    REGION = "East End")%>%
+  drop_na()
 
 # Combine the data sets/ stack them together
 
@@ -339,12 +411,12 @@ seaward_brightest <-stx_seaward_analysis%>%
 
 write.csv(seaward_brightest,"Brightest Seaward Skies.csv")
 
-# Seaward values for St. Croix
+# Seaward Average Values for St. Croix
 
 seaward_boxplot<-stx_seaward_analysis%>%
   select(LOCATION, REGION, seaward_avg, seaward_median, seaward_min, seaward_max, seaward_range)
 
-### Cleveland Dot Plot Seaward Averages
+### Seaward Averages Cleveland Dot Plot 
 
 ggplot(seaward_boxplot, aes(x = reorder(LOCATION, -seaward_avg), y = seaward_avg, color = LOCATION)) + 
   geom_segment(
@@ -356,13 +428,16 @@ ggplot(seaward_boxplot, aes(x = reorder(LOCATION, -seaward_avg), y = seaward_avg
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Sea Turtle Habitats",
-    y = "Seaward Brightness (mag/arcsecs)"
+    x = "Coastal Beaches",
+    y = "Seaward Brightness (mag/arcsec²)"
   ) +
   guides(fill = FALSE)+
   theme(
     axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, color = "black"),
     axis.title.y = element_text(margin = margin(r = 10), color = "black"))
+
+
+
 
 
 #### Combine Landward, Seaward and Zenith Averages to make a Scatter Plot.
@@ -378,7 +453,7 @@ avg_seaward <-stx_seaward_analysis%>%
 avg_zenith <-stx_zenith_analysis%>%
   select(LOCATION,REGION, zenith_avg)
 
-# Merge the average data sets together (error!!!)
+# Merge the average data sets together.
 
 combined_averages <- avg_zenith %>%
   left_join(avg_seaward, by = c("LOCATION", "REGION")) %>%
@@ -405,7 +480,7 @@ ggplot(combined_long, aes(x = reorder(LOCATION, -Brightness_Value), y = Brightne
   theme_bw() +
   ylim(10, 25) + 
   labs(
-    x = "Sea Turtle Habitats",
+    x = "Coastal Beaches",
     y = "Sky Brightness (mag/arcsec²)",
     color = "Measurement Direction"
   ) +
@@ -415,8 +490,9 @@ ggplot(combined_long, aes(x = reorder(LOCATION, -Brightness_Value), y = Brightne
   ) + 
   coord_flip() + # <-- This flips the X and Y axes
   theme(
-    axis.text.y = element_text(color = "black", size = 8),
-    axis.title.x = element_text(margin = margin(t = 13)), 
+    axis.text.y = element_text(color = "black", size = 9),
+    axis.title.y = element_text(margin = margin(r = 15), color = "black"),
+    axis.title.x = element_text(margin = margin(t = 13), color = "black"),
     legend.position = "right")
 
 
@@ -459,7 +535,7 @@ plot_data_west <- sqm_averages_west %>%
     labels = c("Landward Horizon", "Seaward Horizon", "Zenith")
   ) +
   labs(
-    x = "West End Habitats",
+    x = "West End: Sea Turtle Habitats",
     y = "Brightness (mag/arcsec²)",
     fill = NULL  # Removes the legend title box header for a cleaner look
   ) +
@@ -481,7 +557,7 @@ ggplot(plot_data_west, aes(x = LOCATION, y = Brightness, color = Brightness, sha
   ylim(10, 25) + 
   labs(
     x = "West End Beaches",
-    y = "Brightness (mag/arcsecs)",
+    y = "Brightness (mag/arcsec²)",
     color = "Brightness",
     shape = "Measurement Direction",
   ) +
@@ -645,7 +721,7 @@ stx_lw_analysis$REGION <- factor(stx_lw_analysis$REGION,
                                  levels = c("West End", "North Shore", "South Shore", "East End"))
 
 
-# Boxplot for each region displayed
+# Boxplot for each region displayed (West, North, Shore and EEMP)
 
 ggplot(stx_lw_analysis, aes(x=REGION, y=lw_avg, color=REGION))+
   geom_boxplot()+
@@ -654,7 +730,7 @@ ggplot(stx_lw_analysis, aes(x=REGION, y=lw_avg, color=REGION))+
   ylim(10, 25) + 
   labs(
     x = "",
-    y = "Landward Brightness (mag/arcsecs)"
+    y = "Landward Brightness (mag/arcsec²)"
   ) +
   theme(
     text = element_text(family = "Serif", size = 13, color="black"),

@@ -4,6 +4,8 @@
 # Load libraries
 library(tidyverse)
 
+setwd("C:\\Users\\romin\\Desktop\\My Thesis\\SQM CSVs")
+
 # Create a data name.
 
 stx_alan <-read.csv("Clean Light Data.csv")
@@ -14,7 +16,7 @@ stx_alan <-read.csv("Clean Light Data.csv")
 # My analysis is broken.
 
 
-###Perform one-way Anova using Landward values!
+# Perform one-way Anova using landward values. 
 
 alan_anova <-aov(lw_avg ~ LOCATION, data=stx_alan)
 summary(alan_anova)
@@ -58,8 +60,7 @@ shapiro.test(alan_residuals_sw)
 
 # Shapiro likes high p-value. 
 # My Shapiro results: My p-value is 0.429. This means that the residuals are
-# normally distributed. Because the  p-value (0.429) is much larger than 0.05, 
-# I failed to reject the NULL hypothesis.
+# normally distributed. Because the  p-value (0.429) is much larger than 0.05, I failed to reject the NULL hypothesis.
 
 
 ### one-way Anova Test - Zenith Values - 4 Regions
