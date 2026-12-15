@@ -438,8 +438,6 @@ ggplot(seaward_boxplot, aes(x = reorder(LOCATION, -seaward_avg), y = seaward_avg
 
 
 
-
-
 #### Combine Landward, Seaward and Zenith Averages to make a Scatter Plot.
 
 avg_landward <-stx_lw_analysis%>%
@@ -458,7 +456,6 @@ avg_zenith <-stx_zenith_analysis%>%
 combined_averages <- avg_zenith %>%
   left_join(avg_seaward, by = c("LOCATION", "REGION")) %>%
   left_join(avg_landward, by = c("LOCATION", "REGION"))
-
 
 write.csv(combined_averages,"Clean SQM Data.csv")
 
