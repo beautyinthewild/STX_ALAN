@@ -1,9 +1,10 @@
-# Anthropogenic Light / Light Pollution Analysis for St. Croix, USVI
+# Assessing Coastal Light Pollution in St. Croix, USVI
 
 # Load libraries
 library(tidyverse)
 library(viridis)
 library(plotrix)
+library(stringr)
 
 setwd("C:\\Users\\romin\\Desktop\\My Thesis\\SQM CSVs")
 
@@ -96,11 +97,12 @@ stx_lw_analysis <-lw_stx%>%
             lw_max=max(SQM..LW.),
             lw_range=lw_max-lw_min, 
             lw_se=std.error(SQM..LW.),
-            STANDARD.NAME=first(STANDARD.NAME))%>% #keeps the names the same
-  ungroup()
+            STANDARD.NAME=first(STANDARD.NAME))%>% 
+    ungroup()
 
+# Add this code if there are extra spaces in the data set -> mutate(LOCATION=str_squish(LOCATION))%>%
 
-write.csv(stx_lw_analysis,"SQM LW List of Beaches .csv")
+write.csv(stx_lw_analysis,"Landward Averages.csv")
 
 
 ### Top 10 Darkest Beaches 
@@ -108,14 +110,14 @@ write.csv(stx_lw_analysis,"SQM LW List of Beaches .csv")
 lw_darkest <-stx_lw_analysis%>%
   slice_max(order_by=lw_avg, n = 10) 
 
-write.csv(lw_darkest,"LW Darkest Beaches.csv")
+write.csv(lw_darkest,"Landward Darkest Beaches.csv")
 
 ### Top 10 Brightest Beaches 
 
 lw_brightest <-stx_lw_analysis%>%
   slice_min(order_by=lw_avg, n=10)
 
-write.csv(lw_brightest,"LW Brightest Beaches.csv")
+write.csv(lw_brightest,"Landward Brightest Beaches.csv")
 
 
 # Landward values for the West End.
@@ -141,10 +143,11 @@ ggplot(lw_boxplot, aes(x = reorder(LOCATION, -lw_avg), y = lw_avg)) +
     x = "Coastal Beaches",
     y = "Landward Brightness (mag/arcsec²)"
   ) +
-  theme( 
+  theme(
     axis.text = element_text(color = "black"),
     axis.title = element_text(color = "black"),
     axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, color = "black"),
+    axis.title.x = element_text(margin = margin(t = 10), color = "black"),
     axis.title.y = element_text(margin = margin(r = 10), color = "black"),
     panel.grid.major.x = element_blank(),
     panel.grid.minor.x = element_blank())
@@ -237,7 +240,9 @@ zenith_stx_clean <- zenith_stx %>%
     LOCATION = trimws(LOCATION),
     STANDARD.NAME = trimws(STANDARD.NAME),
     REGION = trimws(REGION)) %>%
-  drop_na(LOCATION, POINTS, SQM.ZENITH, REGION)
+  drop_na(LOCATION, POINTS, SQM.ZENITH, REGION)%>%
+  mutate(LOCATION=str_squish(LOCATION))
+           
 
 
 # Calculate zenith averages for each nesting beach. Take the average of all 
@@ -260,7 +265,7 @@ stx_zenith_analysis <-zenith_stx_clean%>%
 zenith_darkest <-stx_zenith_analysis%>%
   slice_max(order_by=zenith_avg, n = 10) 
 
-write.csv(zenith_darkest,"Zenith Darkest Beaches.csv")
+write.csv(zenith_darkest,"Zenith Darkest Skies.csv")
 
 ### Top 10 Brightest Zenith Skies 
 
@@ -282,7 +287,7 @@ ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg, c
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Sea Turtle Habitats",
+    x = NULL,
     y = "Zenith Brightness (mag/arcsec²)"
   ) +
   guides(fill = FALSE)+
@@ -303,7 +308,7 @@ ggplot(zenith_boxplot, aes(x = reorder(LOCATION, -zenith_avg), y = zenith_avg)) 
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Coastal Beaches",
+    x = NULL,
     y = "Zenith Brightness (mag/arcsec²)"
   ) +
   theme( 
@@ -370,17 +375,8 @@ seaward_stx <-rbind(seaward_west, seaward_north, seaward_south, seaward_eemp)
 seaward_stx_clean<-seaward_stx%>%
   filter(LOCATION!="")%>% #removes NA's 
   filter(SQM..SW.!="")%>% #removes NA's 
-  mutate(LOCATION=as.factor(LOCATION),REGION=as.factor(REGION))
-
-#Dont need this code below
-
-seaward_stx_clean <- seaward_stx %>%
-  mutate(
-    SQM..SW. = as.numeric(SQM..SW.),
-    LOCATION = as.factor(trimws(LOCATION)),
-    STANDARD.NAME = trimws(STANDARD.NAME),
-    REGION = as.factor(trimws(REGION))) %>%
-  drop_na(LOCATION, POINTS, SQM..SW., REGION)
+  mutate(LOCATION=as.factor(LOCATION),REGION=as.factor(REGION))%>%
+  mutate(LOCATION=str_squish(LOCATION))
 
 
 stx_seaward_analysis <-seaward_stx_clean%>%
@@ -394,7 +390,7 @@ stx_seaward_analysis <-seaward_stx_clean%>%
   STANDARD.NAME=first(STANDARD.NAME))%>%
   ungroup()
 
-write.csv(stx_seaward_analysis,"SQM SW List of Beaches .csv")
+write.csv(stx_seaward_analysis,"Seaward Averages.csv")
 
 
 ### Top 10 Darkest Seaward Skies 
@@ -402,14 +398,14 @@ write.csv(stx_seaward_analysis,"SQM SW List of Beaches .csv")
 seaward_darkest <-stx_seaward_analysis%>%
   slice_max(order_by=seaward_avg, n = 10) 
 
-write.csv(seaward_darkest,"Darkest Seaward Skies.csv")
+write.csv(seaward_darkest,"Seaward Darkest Skies.csv")
 
 ### Top 10 Brightest Seaward Skies 
 
 seaward_brightest <-stx_seaward_analysis%>%
   slice_min(order_by=seaward_avg, n=10)
 
-write.csv(seaward_brightest,"Brightest Seaward Skies.csv")
+write.csv(seaward_brightest,"Seaward Brightest Skies.csv")
 
 # Seaward Average Values for St. Croix
 
@@ -428,7 +424,7 @@ ggplot(seaward_boxplot, aes(x = reorder(LOCATION, -seaward_avg), y = seaward_avg
   theme_bw() +
   ylim(0, 25) + 
   labs(
-    x = "Coastal Beaches",
+    x = NULL,
     y = "Seaward Brightness (mag/arcsec²)"
   ) +
   guides(fill = FALSE)+
@@ -441,21 +437,25 @@ ggplot(seaward_boxplot, aes(x = reorder(LOCATION, -seaward_avg), y = seaward_avg
 #### Combine Landward, Seaward and Zenith Averages to make a Scatter Plot.
 
 avg_landward <-stx_lw_analysis%>%
-  select(LOCATION,REGION,lw_avg)
+  select(LOCATION,REGION,lw_avg)%>%
+  mutate(LOCATION=str_squish(LOCATION)) #removes trailing spaces
 
-write.csv(avg_landward,"LW Averages Across Beaches.csv")
+write.csv(avg_landward,"Landward Averages.csv")
 
 avg_seaward <-stx_seaward_analysis%>%
-  select(LOCATION,REGION, seaward_avg)
+  select(LOCATION,REGION, seaward_avg)%>%
+  mutate(LOCATION=str_squish(LOCATION))
 
 avg_zenith <-stx_zenith_analysis%>%
-  select(LOCATION,REGION, zenith_avg)
+  select(LOCATION,REGION, zenith_avg)%>%
+  mutate(LOCATION=str_squish(LOCATION))
 
 # Merge the average data sets together.
 
 combined_averages <- avg_zenith %>%
   left_join(avg_seaward, by = c("LOCATION", "REGION")) %>%
   left_join(avg_landward, by = c("LOCATION", "REGION"))
+
 
 write.csv(combined_averages,"Clean SQM Data.csv")
 
@@ -532,7 +532,7 @@ plot_data_west <- sqm_averages_west %>%
     labels = c("Landward Horizon", "Seaward Horizon", "Zenith")
   ) +
   labs(
-    x = "West End: Sea Turtle Habitats",
+    x = "West End",
     y = "Brightness (mag/arcsec²)",
     fill = NULL  # Removes the legend title box header for a cleaner look
   ) +
@@ -548,19 +548,25 @@ plot_data_west <- sqm_averages_west %>%
 # Brightness Scale for West-End Beaches (Combination LW, SW and Zenith)
 
 ggplot(plot_data_west, aes(x = LOCATION, y = Brightness, color = Brightness, shape=Measurement_Type)) +
-  geom_point(size = 5, alpha = 0.9) +
-  scale_color_viridis_c(name= "Sky Brightness Units", option = "viridis", direction = -1) + 
+  geom_point(size = 7, alpha = 0.9) +
+  scale_color_viridis_c(
+    name= "Sky Brightness Units", 
+    option = "viridis", 
+    direction = -1,
+    limits = c(10, 25),
+    breaks = c(10.8, 24.2), 
+    labels = c("10", "25"))+
   theme_bw() +
   ylim(10, 25) + 
   labs(
-    x = "West End Beaches",
+    x = "West End",
     y = "Brightness (mag/arcsec²)",
     color = "Brightness",
     shape = "Measurement Direction",
   ) +
   theme(
     panel.background = element_rect(fill = "white", color = NA),
-    legend.title = element_text(hjust = 0.5),
+    legend.title = element_text(hjust = 0.5, margin = margin(b = 10)),
     axis.title.y = element_text(margin = margin(r = 10)),
     axis.text.y = element_text(color = "black"),
     axis.text.x = element_text(angle = 90, vjust = 0.5, hjust = 1, color="black"))
@@ -610,7 +616,7 @@ ggplot(plot_data_north, aes(x = reorder(LOCATION, -Brightness), y = Brightness, 
 ###Brightness Scale for North Shore Beaches
 
 ggplot(plot_data_north, aes(x = reorder(LOCATION, -Brightness), y = Brightness, color = Brightness, shape = Measurement_Type)) + 
-  geom_point(size = 5.5, alpha = 0.8) +
+  geom_point(size = 7, alpha = 0.9) +
   theme_bw() +
   labs(
     x = "North Shore Beaches",
@@ -618,7 +624,14 @@ ggplot(plot_data_north, aes(x = reorder(LOCATION, -Brightness), y = Brightness, 
     color = "Brightness",
     shape = "Measurement Direction") +
   # Viridis continuous color scale
-  scale_color_viridis_c(name = "Sky Brightness Units", option = "viridis", direction= -1) +
+  scale_color_viridis_c(
+    name = "Sky Brightness Units", 
+    option = "viridis", 
+    direction= -1, 
+    limits=c(10,25),
+    breaks = c(10.8, 24.2), 
+    labels = c("10", "25"))+
+  ylim(10, 25) + 
   scale_shape_manual(
     values = c("lw_avg" = 16, "seaward_avg" = 17, "zenith_avg" = 15),
     labels = c("Landward Avg", "Seaward Avg", "Zenith Avg")) +
@@ -649,7 +662,7 @@ plot_data_south <- sqm_averages_south %>%
 ###Brightness Scale for South Shore Beaches
 
 ggplot(plot_data_south, aes(x = reorder(LOCATION, -Brightness), y = Brightness, color = Brightness, shape = Measurement_Type)) + 
-  geom_point(size = 5, alpha = 0.8) +
+  geom_point(size = 7, alpha = 0.9) +
   theme_bw() +
   labs(
     x = "South Shore Beaches",
@@ -657,7 +670,14 @@ ggplot(plot_data_south, aes(x = reorder(LOCATION, -Brightness), y = Brightness, 
     color = "Brightness",
     shape = "Measurement Direction") +
   # Viridis continuous color scale
-  scale_color_viridis_c(name = "Sky Brightness Units", option = "viridis", direction= -1) +
+  scale_color_viridis_c(
+    name = "Sky Brightness Units", 
+    option = "viridis", 
+    direction= -1, 
+    limits=c(10,25),
+    breaks = c(10.8, 24.2), 
+    labels = c("10", "25"))+
+  ylim(10, 25) + 
   scale_shape_manual(
     values = c("lw_avg" = 16, "seaward_avg" = 17, "zenith_avg" = 15),
     labels = c("Landward Avg", "Seaward Avg", "Zenith Avg")) +
@@ -688,7 +708,7 @@ plot_data_eemp <- sqm_averages_eemp %>%
 
 
 ggplot(plot_data_eemp, aes(x = reorder(LOCATION, -Brightness), y = Brightness, color = Brightness, shape = Measurement_Type)) + 
-  geom_point(size = 5.5, alpha = 0.8) +
+  geom_point(size = 7, alpha = 0.9) +
   theme_bw() +
   labs(
     x = "East End Marine Park",
@@ -696,11 +716,17 @@ ggplot(plot_data_eemp, aes(x = reorder(LOCATION, -Brightness), y = Brightness, c
     color = "Brightness",
     shape = "Measurement Direction") +
   # Viridis continuous color scale
-  scale_color_viridis_c(name = "Sky Brightness Units", option = "viridis", direction= -1) +
+  scale_color_viridis_c(
+    name = "Sky Brightness Units", 
+    option = "viridis", 
+    direction= -1, 
+    limits=c(10,25),
+    breaks = c(10.8, 24.2), 
+    labels = c("10", "25"))+
+  ylim(10, 25) + 
   scale_shape_manual(
     values = c("lw_avg" = 16, "seaward_avg" = 17, "zenith_avg" = 15),
     labels = c("Landward Avg", "Seaward Avg", "Zenith Avg")) +
-  ylim(15,25)+
   theme(
     panel.background = element_rect(fill = "white", color = NA),
     axis.text.y = element_text(color = "black", size = 9),
@@ -709,7 +735,6 @@ ggplot(plot_data_eemp, aes(x = reorder(LOCATION, -Brightness), y = Brightness, c
     axis.title.x = element_text(margin = margin(t = 15)),
     legend.title = element_text(hjust = 0.5),
     legend.position = "right")
-
 
 
 ### Rearrange regions with code: West, North, South, East 
@@ -730,7 +755,7 @@ ggplot(stx_lw_analysis, aes(x=REGION, y=lw_avg, color=REGION))+
     y = "Landward Brightness (mag/arcsec²)"
   ) +
   theme(
-    text = element_text(family = "Serif", size = 13, color="black"),
+    text = element_text(family = "Ariel", size = 13, color="black"),
     axis.text.x = element_text(angle = 0, vjust = 0.5, hjust = 0.5, color="black"),
     axis.text.y = element_text(color = "black"),
     axis.title.y = element_text(margin = margin(t = 0, r = 10, b = 0, l = 0)))+
