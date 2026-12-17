@@ -547,7 +547,7 @@ plot_data_west <- sqm_averages_west %>%
 
 # Brightness Scale for West-End Beaches (Combination LW, SW and Zenith)
 
-ggplot(plot_data_west, aes(x = LOCATION, y = Brightness, color = Brightness, shape=Measurement_Type)) +
+ggplot(plot_data_west, aes(x = reorder(LOCATION, -Brightness, FUN = mean), y = Brightness, color = Brightness, shape = Measurement_Type)) +
   geom_point(size = 7, alpha = 0.9) +
   scale_color_viridis_c(
     name= "Sky Brightness Units", 
